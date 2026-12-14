@@ -372,7 +372,7 @@ on:
         description: Repository holding the app-build scripts and prompts.
         required: false
         type: string
-        default: deriv-com/lexi
+        default: deriv/lexi
       lexi_ref:
         description: Ref of lexi_repository to take the scripts from. Pin it to the same ref as this workflow.
         required: false

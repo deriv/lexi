@@ -38,7 +38,7 @@ permissions:
 
 jobs:
   intake:
-    uses: deriv-com/lexi/.github/workflows/programme-feature-intake.yml@main
+    uses: deriv/lexi/.github/workflows/programme-feature-intake.yml@main
     with:
       feature: ${{ inputs.feature }}
       platform: ${{ inputs.platform }}

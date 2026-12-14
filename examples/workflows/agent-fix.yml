@@ -1,6 +1,6 @@
 # Copy into your repository as .github/workflows/agent-fix.yml.
 #
-# A thin caller: the work happens in the reusable workflow in this project (github.com/deriv-com/lexi).
+# A thin caller: the work happens in the reusable workflow in this project (github.com/deriv/lexi).
 # Lexi (or anything else holding a token with actions:write on this repository)
 # starts it with workflow_dispatch.
 #
@@ -55,7 +55,7 @@ permissions:
 
 jobs:
   fix:
-    uses: deriv-com/lexi/.github/workflows/agent-fix.yml@main
+    uses: deriv/lexi/.github/workflows/agent-fix.yml@main
     with:
       brief: ${{ inputs.brief }}
       requester: ${{ inputs.requester }}

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/deriv-com/lexi/schemas/programme-build-result.schema.json",
+  "$id": "https://github.com/deriv/lexi/schemas/programme-build-result.schema.json",
   "title": "LexiBuildResult",
   "description": "result.json uploaded as the programme-result run artifact by programme-build.yml. The structured replacement for scraping a result marker out of the run log.",
   "type": "object",

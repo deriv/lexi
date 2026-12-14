@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/deriv-com/lexi/schemas/testids.schema.json",
+  "$id": "https://github.com/deriv/lexi/schemas/testids.schema.json",
   "title": "LexiTestIdRegistry",
   "description": ".lexi/testids.json in each rebuild repo — the machine-readable registry of every test id the app exposes, kept in sync with the code in the same PR. Downstream this parameterises the Maestro/e2e selector allowlist so validators never guess selectors.",
   "type": "object",

@@ -6,4 +6,4 @@ In short: be respectful, assume good intent, and keep discussion focused on the 
 
 ## Reporting
 
-Report unacceptable behaviour to the maintainers at **TODO: contact address to be added before public release**. Reports are handled in confidence.
+Report unacceptable behaviour to the maintainers at [muthina@regentmarkets.com](mailto:muthina@regentmarkets.com). Reports are handled in confidence.
