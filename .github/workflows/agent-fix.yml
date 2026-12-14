@@ -197,7 +197,7 @@ on:
         description: Repository holding these scripts and skills.
         required: false
         type: string
-        default: deriv-com/lexi
+        default: deriv/lexi
       lexi_ref:
         description: Ref of lexi_repository to take scripts and skills from. Pin it to the same ref as this workflow.
         required: false

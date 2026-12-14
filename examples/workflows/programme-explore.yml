@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   explore:
-    uses: deriv-com/lexi/.github/workflows/programme-explore.yml@main
+    uses: deriv/lexi/.github/workflows/programme-explore.yml@main
     with:
       attempt_id: ${{ inputs.attempt_id }}
       preview_url: ${{ inputs.preview_url }}

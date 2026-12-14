@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/deriv-com/lexi/schemas/programme-build-brief.schema.json",
+  "$id": "https://github.com/deriv/lexi/schemas/programme-build-brief.schema.json",
   "title": "BuildTaskBrief",
   "description": "The structured build brief fetched by the rebuild repo's runner from GET /api/programme/briefs/:attemptId (bearer brief_token). Mirrors packages/contracts/src/programme.ts, briefVersion 1.",
   "type": "object",

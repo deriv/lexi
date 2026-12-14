@@ -1,7 +1,7 @@
 # Copy into your product repository as .github/workflows/app-build.yml.
 #
 # A thin caller: the loop lives in the reusable workflow in this project
-# (github.com/deriv-com/lexi). One run is one session of the builder; with
+# (github.com/deriv/lexi). One run is one session of the builder; with
 # `chain: "true"` the reusable workflow starts the next session itself by
 # dispatching this file again, so the caller needs actions:write.
 #
@@ -67,7 +67,7 @@ permissions:
 
 jobs:
   build:
-    uses: deriv-com/lexi/.github/workflows/app-build.yml@main
+    uses: deriv/lexi/.github/workflows/app-build.yml@main
     # GITHUB_TOKEN ceilings: the builder reads the PR with it, and `chain`
     # dispatches the next session with actions:write. Pushes, PRs and comments
     # use App tokens, not this one.

@@ -28,7 +28,7 @@ permissions:
 
 jobs:
   rebase:
-    uses: deriv-com/lexi/.github/workflows/rebase-branch.yml@main
+    uses: deriv/lexi/.github/workflows/rebase-branch.yml@main
     with:
       branch: ${{ inputs.branch }}
       onto: ${{ inputs.onto }}

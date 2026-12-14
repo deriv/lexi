@@ -224,7 +224,7 @@ on:
         description: Repository holding the composite actions and scripts this workflow uses.
         required: false
         type: string
-        default: deriv-com/lexi
+        default: deriv/lexi
       lexi_ref:
         description: Ref of lexi_repository. Pin it to the same ref as this workflow.
         required: false

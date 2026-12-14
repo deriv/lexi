@@ -21,7 +21,7 @@ workflows, pinned by ref.
 ## Versioning promise
 
 - Rebuild repositories call `.github/workflows/programme-build.yml` of this
-  repository (github.com/deriv-com/lexi) at a pinned ref and pass the same
+  repository (github.com/deriv/lexi) at a pinned ref and pass the same
   ref as `lexi_ref`, so the composite actions in `actions/`
   come from the same revision as the workflow.
 - The brief, result and evidence shapes are versioned: any change to the brief

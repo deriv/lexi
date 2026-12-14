@@ -4,7 +4,7 @@ Lexi gives an AI agent write access to GitHub and Slack, so security reports are
 
 ## Reporting a vulnerability
 
-Please **do not open a public issue** with details. Report it privately through GitHub's [private vulnerability reporting](https://github.com/deriv-com/lexi/security/advisories/new) for this repository.
+Please **do not open a public issue** with details. Report it privately through GitHub's [private vulnerability reporting](https://github.com/deriv/lexi/security/advisories/new) for this repository.
 
 If that link does not offer you a form (private reporting can be switched off on a repository or a fork), open a minimal public issue that says only that you have a security report and asks for a private contact. Leave out every detail of the problem; a maintainer will reply with a private channel.
 

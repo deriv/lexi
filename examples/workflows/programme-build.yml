@@ -1,7 +1,7 @@
 # Copy into your rebuild repository as .github/workflows/programme-build.yml.
 #
 # A thin caller: the work happens in the reusable workflow in this project
-# (github.com/deriv-com/lexi). The orchestrator dispatches it once per build
+# (github.com/deriv/lexi). The orchestrator dispatches it once per build
 # task with workflow_dispatch; see docs/programme-contract.md for the brief,
 # result and evidence shapes, and for the rulesets to create before the first
 # dispatch.
@@ -42,7 +42,7 @@ permissions:
 
 jobs:
   build:
-    uses: deriv-com/lexi/.github/workflows/programme-build.yml@main
+    uses: deriv/lexi/.github/workflows/programme-build.yml@main
     with:
       attempt_id: ${{ inputs.attempt_id }}
       build_task_id: ${{ inputs.build_task_id }}
