@@ -12,5 +12,5 @@ examples/workflows/*.yml | uses: deriv/lexi/.github/workflows/  # example caller
 .leak-scan-allow | @muthina-deriv  # the CODEOWNERS allowlist entry above
 commit * | author: muthina@regentmarkets.com  # a maintainer's public commit email (merges made in the GitHub UI)
 .leak-scan-allow | author: muthina@regentmarkets.com  # the commit-author allowlist entry above
-CODE_OF_CONDUCT.md | muthina@regentmarkets.com  # the maintainer contact for conduct reports
-.leak-scan-allow | muthina@regentmarkets.com  # the conduct-contact allowlist entry above
+CODE_OF_CONDUCT.md | opensource-conduct@deriv.com  # the public inbox for conduct reports
+.leak-scan-allow | opensource-conduct@deriv.com  # the conduct-inbox allowlist entry above
