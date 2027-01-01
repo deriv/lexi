@@ -188,7 +188,8 @@ sequenceDiagram
     for github.com and `SLACK_LINK_HOSTS`), splits it across messages if long,
     posts it in the thread with unfurls off, and swaps :eyes: for
     :white_check_mark: when the turn answered and the post landed, :x:
-    otherwise.
+    otherwise. When a code block spans messages, the splitter reserves space
+    for the closing and reopening fences so they never displace code.
 
 The in-thread reply and the reactions are the agent speaking; they are not
 governed writes and are not affected by the write switches.
