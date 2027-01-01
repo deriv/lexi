@@ -1,3 +1,5 @@
+/// <reference lib="es2022.intl" />
+
 /**
  * Splitting a long reply across several Slack messages.
  *
@@ -20,81 +22,95 @@ const FENCE = "```";
  * render the remainder of the message as code.
  */
 export function chunkMessage(text: string, limit = MESSAGE_CHUNK_LIMIT): string[] {
+  if (!Number.isInteger(limit) || limit < 1) throw new RangeError("Expected a positive chunk limit");
   const trimmed = text.trim();
   if (trimmed.length === 0) return [];
   if (trimmed.length <= limit) return [trimmed];
 
   const chunks: string[] = [];
   let current = "";
-
   const flush = (): void => {
-    if (current.trim().length > 0) chunks.push(current.trim());
+    if (current.trim()) chunks.push(current.trim());
     current = "";
   };
 
-  // Paragraphs first: the separator is re-added so a chunk keeps its shape.
-  for (const paragraph of trimmed.split(/\n{2,}/)) {
-    const candidate = current.length === 0 ? paragraph : `${current}\n\n${paragraph}`;
-    if (candidate.length <= limit) {
-      current = candidate;
+  // Keep each complete block together if it fits. Only split the contents of
+  // an oversized block, with space already reserved for both fences.
+  const parts = trimmed.replace(/\r\n/g, "\n").split(FENCE);
+  // With an odd number of markers, prefer a literal mention in prose over
+  // stealing the opener of the next block. Leave a lone final marker alone.
+  if (parts.length % 2 === 0) {
+    const literal = parts.findIndex((part, i) =>
+      part.endsWith(" ") && parts[i + 1]?.startsWith(" ") && part.slice(part.lastIndexOf("\n") + 1).trim(),
+    );
+    if (literal >= 0) {
+      parts.splice(literal, 2, parts[literal] + FENCE + parts[literal + 1]);
+    } else if (parts[parts.length - 1] === "") {
+      parts.pop();
+      parts[parts.length - 1] += FENCE;
+    }
+  }
+  for (const [index, part] of parts.entries()) {
+    if (index % 2 === 0) {
+      let first = true;
+      for (const piece of splitText(part, limit)) {
+        if (!first || current.length + part.length > limit) flush();
+        current += piece;
+        first = false;
+      }
       continue;
     }
-    flush();
-    if (paragraph.length <= limit) {
-      current = paragraph;
+
+    const block = FENCE + part + FENCE;
+    if (current.length + block.length > limit) flush();
+    if (block.length <= limit) {
+      current += block;
       continue;
     }
-    // A single oversized paragraph: fall back to lines, then to a hard cut.
-    for (const line of paragraph.split("\n")) {
-      const withLine = current.length === 0 ? line : `${current}\n${line}`;
-      if (withLine.length <= limit) {
-        current = withLine;
-        continue;
+
+    // Slack also accepts code starting directly after the opening fence.
+    // Only repeat a short language label, never an arbitrary first line.
+    const header = /^[\w.+#-]{0,32}\n/.exec(part)?.[0] ?? "";
+    const prefix = FENCE + (header || "\n");
+    const suffix = "\n" + FENCE;
+    const room = limit - prefix.length - suffix.length;
+    if (room < 2) {
+      // Tiny limits cannot fit the wrapper and a full Unicode character.
+      for (const piece of splitText(part, limit)) {
+        if (piece.trim()) chunks.push(piece.trim());
       }
-      flush();
-      let rest = line;
-      while (rest.length > limit) {
-        chunks.push(rest.slice(0, limit));
-        rest = rest.slice(limit);
-      }
-      current = rest;
+      continue;
+    }
+    const body = part.slice(header.length).replace(/\n[ \t]*$/, "");
+    for (const piece of splitText(body, room, true)) {
+      chunks.push(prefix + piece + suffix);
     }
   }
   flush();
-
-  return balanceFences(chunks, limit);
+  return chunks;
 }
 
-/**
- * Keep every chunk's ``` fences balanced, so a split inside a code block does
- * not turn the rest of the reply into code.
- */
-function balanceFences(chunks: string[], limit: number): string[] {
-  const out: string[] = [];
-  let openLanguage: string | null = null;
-
-  for (const chunk of chunks) {
-    // Annotated rather than inferred: `openLanguage` is reassigned below from a
-    // value derived from `prefix`, and letting TS infer both ends of that makes
-    // the initializer circular (TS7022).
-    const prefix: string = openLanguage === null ? "" : `${FENCE}${openLanguage}\n`;
-    const withPrefix: string = `${prefix}${chunk}`;
-    const opensFence: boolean = (withPrefix.split(FENCE).length - 1) % 2 === 1;
-    const suffix: string = opensFence ? `\n${FENCE}` : "";
-
-    if (opensFence) {
-      // Remember the language so the reopened fence highlights the same way.
-      const lastFence = withPrefix.lastIndexOf(FENCE);
-      openLanguage = (withPrefix.slice(lastFence + FENCE.length).split("\n", 1)[0] ?? "").trim();
+/** Consume the entire input, keeping whitespace inside code intact. */
+function* splitText(text: string, limit: number, code = false): Generator<string> {
+  while (text.length > limit) {
+    if (!code) text = text.trimStart();
+    if (text.length <= limit) break;
+    const paragraph = text.lastIndexOf("\n\n", limit);
+    // Keep a blank line on the preceding code chunk when space permits.
+    const line = paragraph > 0 ? Math.min(paragraph + 1, limit) : text.lastIndexOf("\n", limit);
+    if (line >= 0) {
+      yield text.slice(0, line);
+      text = text.slice(line + 1);
     } else {
-      openLanguage = null;
+      // Avoid splitting an emoji. Fall back to a code point when even one
+      // grapheme would exceed the available space.
+      const boundary = graphemes.segment(text).containing(limit)?.index;
+      const end = boundary || (limit > 1 && /[\uD800-\uDBFF]/.test(text[limit - 1]) ? limit - 1 : limit);
+      yield text.slice(0, end);
+      text = text.slice(end);
     }
-
-    // Trim the BODY, never the fences: a chunk that lost its closing fence to a
-    // length cut is exactly the breakage this function exists to prevent.
-    const room = Math.max(0, limit - prefix.length - suffix.length);
-    out.push(`${prefix}${chunk.length > room ? chunk.slice(0, room) : chunk}${suffix}`);
   }
-
-  return out;
+  if (text) yield text;
 }
+
+const graphemes = new Intl.Segmenter();
