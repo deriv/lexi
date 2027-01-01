@@ -62,4 +62,34 @@ describe("chunkMessage", () => {
     const pieces = chunkMessage("```" + "x".repeat(3494) + "\n```");
     expect(pieces).toEqual(["```\n" + "x".repeat(3492) + "\n```", "```\nxx\n```"]);
   });
+
+  it("uses the full limit after paragraph breaks and code blocks", () => {
+    expect(chunkMessage("aaaa\n\nbbbbbb\ncccc", 6)).toEqual(["aaaa", "bbbbbb", "cccc"]);
+    expect(chunkMessage("aaaa\n\nbbbb\n\ncccc", 10)).toEqual(["aaaa\n\nbbbb", "cccc"]);
+    expect(chunkMessage("```ok```\n" + "a".repeat(18), 18)).toEqual(["```ok```", "a".repeat(18)]);
+  });
+
+  it("keeps a full-width indented code line after a blank line", () => {
+    const text = "```py\r\n    first()\r\n\r\n    second()\r\n    third()\r\n  ```";
+    expect(chunkMessage(text, 22)).toEqual([
+      "```py\n    first()\n\n```",
+      "```py\n    second()\n```",
+      "```py\n    third()\n```",
+    ]);
+  });
+
+  it("does not pair a literal marker with the next block or double a trailing marker", () => {
+    const code = "```ts\nconst a = 1;\nconst b = 2;\n```";
+    expect(chunkMessage("Use ``` for code:\n" + code, 35)).toEqual(["Use ``` for code:", code]);
+    expect(chunkMessage("a".repeat(25) + "\n```", 20)).toEqual(["a".repeat(20), "aaaaa\n```"]);
+  });
+
+  it("keeps a multi-code-point emoji together when it fits", () => {
+    expect(chunkMessage("```\nab🇺🇸cd\n```", 12)).toEqual(["```\nab\n```", "```\n🇺🇸\n```", "```\ncd\n```"]);
+  });
+
+  it("rejects invalid limits and skips whitespace-only fallback messages", () => {
+    expect(() => chunkMessage("text", 0)).toThrow(RangeError);
+    expect(chunkMessage("```longlang\n" + "\n".repeat(10) + "code\n```", 9)).toEqual(["longlang", "code"]);
+  });
 });
