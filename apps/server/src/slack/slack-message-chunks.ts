@@ -53,16 +53,18 @@ export function chunkMessage(text: string, limit = MESSAGE_CHUNK_LIMIT): string[
       continue;
     }
 
-    const newline = part.indexOf("\n");
-    const prefix = FENCE + (newline < 0 ? "\n" : part.slice(0, newline + 1));
+    // Slack also accepts code starting directly after the opening fence.
+    // Only repeat a short language label, never an arbitrary first line.
+    const header = /^[\w.+#-]{0,32}\r?\n/.exec(part)?.[0] ?? "";
+    const prefix = FENCE + (header || "\n");
     const suffix = "\n" + FENCE;
     const room = limit - prefix.length - suffix.length;
     if (room < 2) {
-      // An oversized language tag or a tiny limit cannot fit the wrapper.
+      // Tiny limits cannot fit the wrapper and a full Unicode character.
       for (const piece of splitText(part, limit)) chunks.push(piece);
       continue;
     }
-    const body = part.slice(newline + 1).replace(/\n$/, "");
+    const body = part.slice(header.length).replace(/\n$/, "");
     for (const piece of splitText(body, room)) {
       chunks.push(prefix + piece + suffix);
     }

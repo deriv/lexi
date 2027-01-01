@@ -52,4 +52,14 @@ describe("chunkMessage", () => {
       expect(piece.length).toBeLessThanOrEqual(30);
     }
   });
+
+  it("does not repeat same-line Slack code as a language label", () => {
+    const pieces = chunkMessage("```const x = 1;\n" + "y".repeat(3492) + "\n```");
+    expect(pieces).toEqual(["```\nconst x = 1;\n```", "```\n" + "y".repeat(3492) + "\n```"]);
+  });
+
+  it("keeps the fences around a long first line of code", () => {
+    const pieces = chunkMessage("```" + "x".repeat(3494) + "\n```");
+    expect(pieces).toEqual(["```\n" + "x".repeat(3492) + "\n```", "```\nxx\n```"]);
+  });
 });
